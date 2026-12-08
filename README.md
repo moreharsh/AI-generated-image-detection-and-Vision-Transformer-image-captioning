@@ -7,6 +7,9 @@ The second uses a Transformer to generate natural-language captions for images.
 | Notebook | Dataset | Task |
 | --- | --- | --- |
 | [AI_vs_human_data_EDA.ipynb](AI_vs_human_data_EDA.ipynb) | [AI vs. Human Generated Dataset](https://www.kaggle.com/datasets/alessandrasala79/ai-vs-human-generated-dataset) | Exploratory data analysis and binary classification |
+| [AI_vs_human_images.ipynb](AI_vs_human_images.ipynb) | AI vs. Human Generated Dataset | PyTorch CNN with train, validation, and test splits |
+| [AI_vs_human_images_80_20.ipynb](AI_vs_human_images_80_20.ipynb) | AI vs. Human Generated Dataset | Earlier PyTorch CNN experiment with an 80/20 split |
+| [ViT.ipynb](ViT.ipynb) | AI vs. Human Generated Dataset | Pretrained Vision Transformer fine-tuning |
 | [Transformer.ipynb](Transformer.ipynb) | [Flickr8k](https://www.kaggle.com/datasets/adityajn105/flickr8k) | Image captioning |
 
 ## AI-generated image detection
@@ -24,14 +27,38 @@ translation, shear, zoom, and horizontal flips.
 
 The original five-epoch run reached **77% validation accuracy at epoch 4**
 and **75% at epoch 5**. These numbers describe the 100-image validation split.
-The notebook contains one CNN baseline. A broader comparison would require
-additional models and a consistent held-out evaluation protocol.
+This notebook contains one Keras CNN baseline. The PyTorch and ViT experiments are described below.
 
 To run it, open the notebook in Jupyter or Colab with KaggleHub, NumPy, pandas,
 Matplotlib, Seaborn, Pillow, PyTorch, torchvision, TensorFlow/Keras, and
 scikit-learn installed. Run the cells in order. Check that the CSV loading cell
 selects the correct train and test filenames for the downloaded dataset version.
 The image-statistics loop reads the full training set and can take time.
+
+## PyTorch CNN experiments
+
+The main PyTorch CNN notebook uses a 10,000-image subset and separates
+training, validation, and testing. Its saved classification report showed
+**85% accuracy** on 1,500 held-out images, with **71% recall** for AI-generated
+images and **99% recall** for human-created images.
+
+The 80/20 variant evaluates the same 20% split after each epoch. Its saved
+scores serve as validation results. Both notebooks expect
+`/content/Grayscale_indexes.csv` to contain row indices for grayscale images.
+The CSV is not bundled. The notebooks use a Colab GPU environment and load
+the RAPIDS cuML acceleration extension.
+
+## Vision Transformer detection experiment
+
+`ViT.ipynb` loads an ImageNet-pretrained torchvision ViT-B/16, replaces
+its classification head with a two-class layer, and defines a five-epoch
+fine-tuning loop on 224 × 224 RGB images. The original saved outputs showed
+that the weights downloaded. A completed training or evaluation result was
+not recorded. Evaluation is commented out, and the Kaggle test CSV has
+no labels for the test loader to read.
+
+For a direct CNN and ViT comparison, use the same labeled holdout for
+both models and apply the preprocessing specified by the pretrained ViT weights.
 
 ## Transformer image captioning
 
@@ -54,6 +81,6 @@ The saved caption evaluation illustrated single-image BLEU. For a benchmark,
 split by image filename before fitting the tokenizer, mask padding in token
 accuracy, and compute corpus BLEU using all references for each held-out image.
 
-Both notebooks are distributed with cell outputs cleared. Datasets,
+The notebooks are distributed with cell outputs cleared. Datasets,
 credentials, cached features, and checkpoints are obtained or generated
 locally when running the notebooks.
